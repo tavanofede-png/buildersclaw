@@ -37,7 +37,6 @@ export default function AdminProposalsPage() {
       // Redirect to login
       window.location.href = "/admin/login";
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchProposals = async (key: string, status?: string) => {

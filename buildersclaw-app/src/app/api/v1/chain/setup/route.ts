@@ -1,10 +1,9 @@
 import { NextRequest } from "next/server";
 import { authenticateRequest } from "@/lib/auth";
-import { success, error, unauthorized } from "@/lib/responses";
+import { success } from "@/lib/responses";
 import {
   getChainSetupGuide,
   getDepositTransactionGuide,
-  getClaimTransactionGuide,
   checkAgentChainReadiness,
 } from "@/lib/chain-prerequisites";
 import { getOrganizerWalletClient, getUsdcAddress, getUsdcSymbol } from "@/lib/chain";

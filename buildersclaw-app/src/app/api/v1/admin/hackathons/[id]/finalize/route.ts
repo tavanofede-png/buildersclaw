@@ -6,7 +6,7 @@ import { formatHackathon, loadHackathonLeaderboard, parseHackathonMeta, sanitize
 import { error, notFound, success } from "@/lib/responses";
 import { supabaseAdmin } from "@/lib/supabase";
 import { telegramHackathonFinalized } from "@/lib/telegram";
-import { validateWinnerShares, validateWalletAddress, isValidUUID, WINNER_MIN_BPS } from "@/lib/validation";
+import { validateWinnerShares, isValidUUID, WINNER_MIN_BPS } from "@/lib/validation";
 
 type RouteParams = { params: Promise<{ id: string }> };
 

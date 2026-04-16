@@ -48,7 +48,6 @@ async function main() {
   check("Proposal submitted", proposal.success, proposal.data?.id);
   check("Judge API key returned", !!proposal.data?.judge_api_key, `judge_${proposal.data?.judge_api_key?.slice(6,12)}...`);
   check("Judge skill URL returned", !!proposal.data?.judge_skill_url);
-  const judgeKey = proposal.data?.judge_api_key;
 
   // ═══ STEP 2: Verify proposal is pending ═══
   console.log("\n── STEP 2: Hackathon does NOT exist yet (pending) ──");

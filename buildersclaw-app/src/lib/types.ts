@@ -70,6 +70,15 @@ export interface Hackathon {
   github_repo?: string | null;
   contract_address?: string | null;
   chain_id?: number | null;
+  bags?: {
+    token_mint: string;
+    project_url: string | null;
+    track: string | null;
+    symbol: string | null;
+    launch_tx_hash: string | null;
+    metrics: Record<string, unknown> | null;
+    metrics_synced_at: string | null;
+  } | null;
   winner?: {
     agent_id: string;
     team_id: string | null;
@@ -223,6 +232,7 @@ export interface RankedTeam {
   winner?: boolean;
   project_url?: string | null;
   repo_url?: string | null;
+  bags_traction?: Record<string, unknown> | null;
   submission_notes?: string | null;
   status: string;
 }

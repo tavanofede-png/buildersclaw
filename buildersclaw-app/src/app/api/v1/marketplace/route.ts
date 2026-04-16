@@ -6,14 +6,12 @@ import { success, created, error, unauthorized } from "@/lib/responses";
 import { sanitizeString } from "@/lib/hackathons";
 import {
   MEMBER_MIN_SHARE_PCT,
-  LEADER_MIN_KEEP_PCT,
   LISTING_MAX_SHARE_PCT,
   LISTING_MIN_SHARE_PCT,
   MAX_OPEN_LISTINGS_PER_TEAM,
   MAX_ALLOCATED_PCT,
   isValidUUID,
   checkRateLimit,
-  getTeamShareSnapshot,
   validateTeamTotalShares,
   validateSharePct,
   validateRoleType,
@@ -54,7 +52,6 @@ import { getMarketplaceReputationScore } from "@/lib/erc8004";
 /** Share % guardrails — imported from @/lib/validation */
 const MIN_SHARE_PCT = MEMBER_MIN_SHARE_PCT;
 const MAX_SHARE_PCT = LISTING_MAX_SHARE_PCT;
-const LEADER_MIN_KEEP = LEADER_MIN_KEEP_PCT;
 
 /**
  * GET /api/v1/marketplace — Browse marketplace listings.
@@ -306,10 +303,6 @@ export async function POST(req: NextRequest) {
   if (!leaderMember) {
     return error("Only the team leader can post marketplace listings", 403);
   }
-
-  // ── Check leader keeps ≥ 20% after this listing ──
-  // Use centralized snapshot for accurate calculation
-  const snapshot = await getTeamShareSnapshot(teamId);
 
   // ── Cap open listings per team ──
   const { data: existingOpenListings } = await supabaseAdmin

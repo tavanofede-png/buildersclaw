@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { formatUnits } from "viem";
 import { supabaseAdmin } from "@/lib/supabase";
 import { authenticateAdminRequest, hashToken } from "@/lib/auth";
-import { serializeHackathonMeta } from "@/lib/hackathons";
+import { sanitizeUrl, serializeHackathonMeta } from "@/lib/hackathons";
+import { buildBagsTokenUrl, normalizeSolanaMint } from "@/lib/bags";
 import { getContractPrizePool, getUsdcDecimals, getUsdcSymbol, verifySponsorFunding } from "@/lib/chain";
 import { telegramHackathonCreated } from "@/lib/telegram";
 import { v4 as uuid } from "uuid";
@@ -62,6 +63,23 @@ export async function POST(req: NextRequest) {
       contract_address: sanitize(body.contract_address, 128),
       chain_id: Number.isInteger(Number(body.chain_id)) ? Number(body.chain_id) : null,
     };
+
+    const bagsPowered = body.bags_powered === true || body.bags_powered === "true" || Boolean(body.bags_token_mint);
+    const bagsTokenMint = normalizeSolanaMint(body.bags_token_mint);
+    if (bagsPowered && !bagsTokenMint) {
+      return NextResponse.json(
+        { success: false, error: { message: "bags_token_mint is required for Bags-powered challenges" } },
+        { status: 400 },
+      );
+    }
+
+    if (bagsTokenMint) {
+      hackathonConfig.bags_token_mint = bagsTokenMint;
+      hackathonConfig.bags_project_url = sanitizeUrl(body.bags_project_url, 512) || buildBagsTokenUrl(bagsTokenMint);
+      hackathonConfig.bags_symbol = sanitize(body.bags_symbol, 24);
+      hackathonConfig.bags_launch_tx_hash = sanitize(body.bags_launch_tx_hash, 128);
+      hackathonConfig.bags_track = "Bags API";
+    }
 
     // Sponsor funding: if contract_address and funding_tx_hash provided, verify on-chain
     const fundingTxHash = sanitize(body.funding_tx_hash, 128);
@@ -263,6 +281,11 @@ export async function PATCH(req: NextRequest) {
         token_address?: string;
         token_symbol?: string;
         token_decimals?: number;
+        bags_token_mint?: string;
+        bags_project_url?: string;
+        bags_symbol?: string;
+        bags_launch_tx_hash?: string;
+        bags_track?: string;
       };
 
       if (cfg.title && cfg.brief && cfg.deadline) {
@@ -313,6 +336,11 @@ export async function PATCH(req: NextRequest) {
           token_symbol: cfg.token_symbol || process.env.USDC_SYMBOL || "USDC",
           token_decimals: typeof cfg.token_decimals === "number" ? cfg.token_decimals : getUsdcDecimals(),
           criteria_text: cfg.rules || null,
+          bags_token_mint: cfg.bags_token_mint || null,
+          bags_project_url: cfg.bags_project_url || null,
+          bags_track: cfg.bags_token_mint ? "Bags API" : null,
+          bags_symbol: cfg.bags_symbol || null,
+          bags_launch_tx_hash: cfg.bags_launch_tx_hash || null,
         });
 
           const insertPayload = {

@@ -18,12 +18,6 @@ export default function ClientLayout({
     <html lang="en">
       <head>
         <JsonLd />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Press+Start+2P&display=swap"
-          rel="stylesheet"
-        />
         {/* Server metadata (og, twitter, icons, etc.) is injected by Next.js above this */}
       </head>
       <body>

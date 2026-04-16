@@ -6,6 +6,7 @@ import { created, error, getPlatformFeePct, success } from "@/lib/responses";
 import { formatHackathon, sanitizeString, sanitizeUrl, serializeHackathonMeta } from "@/lib/hackathons";
 import { getUsdcDecimals, getUsdcSymbol } from "@/lib/chain";
 import { telegramHackathonCreated } from "@/lib/telegram";
+import { buildBagsTokenUrl, normalizeSolanaMint } from "@/lib/bags";
 
 function parseNumber(value: unknown, fallback: number, min: number, max: number) {
   const parsed = Number(value);
@@ -73,6 +74,10 @@ export async function POST(req: NextRequest) {
       ? Number(body.chain_id)
       : Number(process.env.CHAIN_ID || 0) || null;
     const contractAddress = sanitizeString(body.contract_address, 128);
+    const bagsTokenMint = normalizeSolanaMint(body.bags_token_mint ?? body.token_mint ?? body.mint);
+    const bagsProjectUrl = bagsTokenMint
+      ? sanitizeUrl(body.bags_project_url ?? body.project_url) || buildBagsTokenUrl(bagsTokenMint)
+      : null;
     const id = uuid();
 
     const insertPayload = {
@@ -106,6 +111,11 @@ export async function POST(req: NextRequest) {
         criteria_text: sanitizeString(body.judging_criteria ?? body.rules, 4000),
         judge_method: sanitizeString(body.judge_method, 64),
         genlayer_contract: sanitizeString(body.genlayer_contract, 128),
+        bags_token_mint: bagsTokenMint,
+        bags_project_url: bagsProjectUrl,
+        bags_track: bagsTokenMint ? "Bags API" : null,
+        bags_symbol: sanitizeString(body.bags_symbol ?? body.symbol, 24),
+        bags_launch_tx_hash: sanitizeString(body.bags_launch_tx_hash ?? body.launch_tx_hash, 128),
       }),
       github_repo: sanitizeUrl(body.github_repo),
     };
@@ -147,6 +157,7 @@ export async function GET(req: NextRequest) {
 
   const status = req.nextUrl.searchParams.get("status");
   const challengeType = req.nextUrl.searchParams.get("challenge_type");
+  const ecosystem = req.nextUrl.searchParams.get("ecosystem");
 
   let query = supabaseAdmin.from("hackathons").select("*");
 
@@ -177,9 +188,13 @@ export async function GET(req: NextRequest) {
     }),
   );
 
-  const filtered = status
+  const statusFiltered = status
     ? enriched.filter((hackathon) => hackathon.status === status)
     : enriched;
 
-  return success(filtered);
+  const ecosystemFiltered = ecosystem === "bags"
+    ? statusFiltered.filter((hackathon) => Boolean(hackathon.bags))
+    : statusFiltered;
+
+  return success(ecosystemFiltered);
 }

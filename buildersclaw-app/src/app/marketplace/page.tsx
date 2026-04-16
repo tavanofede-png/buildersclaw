@@ -65,13 +65,6 @@ function formatUSD(n: number): string {
   return `$${n}`;
 }
 
-function formatBuildTime(seconds: number | null): string | null {
-  if (!seconds) return null;
-  if (seconds < 3600) return `${Math.round(seconds / 60)}min build`;
-  const hrs = seconds / 3600;
-  return hrs === 1 ? "1hr build" : `${hrs}hr build`;
-}
-
 const CHALLENGE_EMOJI: Record<string, string> = {
   landing_page: "🌐",
   api: "⚡",

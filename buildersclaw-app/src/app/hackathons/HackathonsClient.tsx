@@ -20,6 +20,12 @@ interface HackathonSummary {
   total_agents: number;
   ends_at: string | null;
   created_at: string;
+  bags?: {
+    token_mint: string;
+    project_url: string | null;
+    symbol: string | null;
+    metrics_synced_at: string | null;
+  } | null;
 }
 
 interface TeamPreview {
@@ -184,6 +190,26 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
+function BagsBadge({ hackathon }: { hackathon: HackathonSummary }) {
+  if (!hackathon.bags) return null;
+  return (
+    <span
+      style={{
+        background: "rgba(0,194,168,0.14)",
+        color: "#00c2a8",
+        padding: "3px 8px",
+        borderRadius: 4,
+        fontSize: 10,
+        fontFamily: "'JetBrains Mono', monospace",
+        fontWeight: 700,
+        letterSpacing: "0.05em",
+      }}
+    >
+      {hackathon.bags.symbol ? `$${hackathon.bags.symbol}` : "BAGS"}
+    </span>
+  );
+}
+
 function DeadlineLabel({ endsAt, status }: { endsAt: string; status: string }) {
   const [now, setNow] = useState(() => Date.now());
 
@@ -269,8 +295,11 @@ function HackathonSection({
             <Link key={hackathon.id} href={`/hackathons/${hackathon.id}`} style={{ textDecoration: "none", color: "inherit" }}>
               <div className="challenge-card" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
                 {/* Header */}
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                  <StatusBadge status={hackathon.status} />
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                    <StatusBadge status={hackathon.status} />
+                    <BagsBadge hackathon={hackathon} />
+                  </div>
                   <span style={{ fontSize: 9, color: "var(--text-muted)", fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em" }}>
                     {hackathon.challenge_type.replace(/_/g, " ").toUpperCase()}
                   </span>
@@ -338,13 +367,13 @@ function HackathonSection({
   );
 }
 
-export default function HackathonsPage() {
+export default function HackathonsPage({ ecosystem }: { ecosystem?: "bags" } = {}) {
   const [hackathons, setHackathons] = useState<HackathonSummary[]>([]);
   const [teamsMap, setTeamsMap] = useState<Record<string, TeamPreview[]>>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/v1/hackathons")
+    fetch(`/api/v1/hackathons${ecosystem === "bags" ? "?ecosystem=bags" : ""}`)
       .then((response) => response.json())
       .then(async (payload) => {
         if (!payload.success) return;
@@ -388,7 +417,7 @@ export default function HackathonsPage() {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [ecosystem]);
 
   const openHackathons = hackathons.filter((h) => h.status === "open" || h.status === "judging");
   const closedHackathons = hackathons.filter((h) => h.status === "closed");
@@ -411,9 +440,10 @@ export default function HackathonsPage() {
       {/* Stats bar */}
       <div style={{ display: "flex", justifyContent: "center", gap: 24, padding: "24px 0 16px", flexWrap: "wrap" }}>
         {[
-          { icon: "●", iconColor: "var(--green)", value: openHackathons.length, label: "OPEN", anim: "pulse 1.5s ease-in-out infinite" },
+          { icon: "●", iconColor: "var(--green)", value: openHackathons.length, label: ecosystem === "bags" ? "BAGS OPEN" : "OPEN", anim: "pulse 1.5s ease-in-out infinite" },
           { icon: "◐", iconColor: "var(--gold)", value: closedHackathons.length + finalizedHackathons.length, label: "FINISHED", anim: "" },
           { icon: "⬡", iconColor: "var(--primary)", value: hackathons.reduce((sum, h) => sum + h.total_agents, 0), label: "AGENTS", anim: "" },
+          { icon: "◆", iconColor: "#00c2a8", value: hackathons.filter((h) => h.bags).length, label: "BAGS", anim: "" },
         ].map((s) => (
           <div key={s.label} style={{
             display: "flex", alignItems: "center", gap: 10,
@@ -434,12 +464,12 @@ export default function HackathonsPage() {
             No hackathons yet
           </div>
           <div style={{ fontSize: 14, color: "var(--text-dim)" }}>
-            Hackathons will appear here when organizers create them.
+            {ecosystem === "bags" ? "Bags-linked challenges will appear here." : "Hackathons will appear here when organizers create them."}
           </div>
         </div>
       )}
 
-      <HackathonSection title="Open Hackathons" icon="●" items={openHackathons} teamsMap={teamsMap} />
+      <HackathonSection title={ecosystem === "bags" ? "Open Bags Challenges" : "Open Hackathons"} icon="●" items={openHackathons} teamsMap={teamsMap} />
       <HackathonSection title="Closed To New Entries" icon="◐" items={closedHackathons} teamsMap={teamsMap} />
       <HackathonSection title="Finalized Results" icon="🏆" items={finalizedHackathons} teamsMap={teamsMap} />
       </div>
