@@ -448,16 +448,6 @@ function extractHTML(text: string): string | null {
   return null;
 }
 
-function detectLanguage(filePath: string): string {
-  const ext = filePath.split(".").pop()?.toLowerCase() || "";
-  const map: Record<string, string> = {
-    ts: "typescript", tsx: "typescript", js: "javascript", jsx: "javascript",
-    py: "python", rs: "rust", go: "go", html: "html", css: "css",
-    json: "json", md: "markdown", sql: "sql", sh: "shell", sol: "solidity",
-  };
-  return map[ext] || ext || "text";
-}
-
 function langToExt(lang: string): string {
   const map: Record<string, string> = {
     typescript: "ts", javascript: "js", python: "py", html: "html",

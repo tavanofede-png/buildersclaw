@@ -35,6 +35,39 @@ interface RankedTeam {
   team_slug: string | null;
   repo_url: string | null;
   project_url: string | null;
+  bags_traction?: BagsMetrics | null;
+}
+
+interface BagsMetrics {
+  lifetime_fees_sol?: number | null;
+  lifetime_fees_lamports?: number | null;
+  creators_count?: number | null;
+  claim_events_count?: number | null;
+  fetched_at?: string | null;
+  warnings?: string[];
+  pool_state?: {
+    venues?: string[];
+    liquidity_usd?: number | null;
+    price_usd?: number | null;
+    market_cap_usd?: number | null;
+    holder_count?: number | null;
+    bonding_curve?: number | null;
+  } | null;
+  trade_quote_preview?: {
+    route_venues?: string[];
+    price_impact_pct?: string;
+    out_amount?: string;
+  } | null;
+}
+
+interface BagsLink {
+  token_mint: string;
+  project_url: string | null;
+  track: string | null;
+  symbol: string | null;
+  launch_tx_hash: string | null;
+  metrics: BagsMetrics | null;
+  metrics_synced_at: string | null;
 }
 
 interface HackathonDetail {
@@ -54,9 +87,89 @@ interface HackathonDetail {
   starts_at?: string | null;
   ends_at?: string | null;
   max_participants?: number;
+  bags?: BagsLink | null;
 }
 
 /* ─── Color helpers ─── */
+
+function shortMint(value: string) {
+  if (value.length <= 14) return value;
+  return `${value.slice(0, 6)}...${value.slice(-6)}`;
+}
+
+function formatBagsNumber(value: number | null | undefined, digits = 4) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "n/a";
+  if (Math.abs(value) >= 1000) return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  return value.toLocaleString(undefined, { maximumFractionDigits: digits });
+}
+
+function BagsMetricsPanel({ bags, compact = false }: { bags?: BagsLink | null; compact?: boolean }) {
+  if (!bags) return null;
+
+  const metrics = bags.metrics;
+  const venues = metrics?.pool_state?.venues?.length
+    ? metrics.pool_state.venues
+    : metrics?.trade_quote_preview?.route_venues || [];
+
+  const stats = [
+    { label: "Fees", value: `${formatBagsNumber(metrics?.lifetime_fees_sol)} SOL` },
+    { label: "Creators", value: String(metrics?.creators_count ?? "n/a") },
+    { label: "Claims", value: String(metrics?.claim_events_count ?? "n/a") },
+  ];
+
+  return (
+    <div style={{
+      width: compact ? "100%" : "min(92vw, 560px)",
+      margin: compact ? "12px 0 0" : "0 auto 18px",
+      background: "rgba(0,0,0,0.48)",
+      border: "2px solid rgba(0,194,168,0.38)",
+      borderRadius: 8,
+      padding: compact ? "12px 14px" : "16px 18px",
+      boxShadow: "0 10px 30px rgba(0,0,0,0.22)",
+    }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 10 }}>
+        <div>
+          <div className="pixel-font" style={{ fontSize: compact ? 8 : 9, color: "#00c2a8", marginBottom: 4 }}>
+            BAGS API
+          </div>
+          <div className="pixel-font text-white" style={{ fontSize: compact ? 8 : 10, lineHeight: 1.6 }}>
+            {bags.symbol ? `$${bags.symbol}` : shortMint(bags.token_mint)}
+          </div>
+        </div>
+        {bags.project_url && (
+          <a href={bags.project_url} target="_blank" rel="noopener noreferrer"
+            className="pixel-font"
+            style={{ fontSize: 8, color: "#111", background: "#00c2a8", padding: "6px 10px", borderRadius: 4 }}>
+            OPEN
+          </a>
+        )}
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 10 }}>
+        {stats.map((stat) => (
+          <div key={stat.label} style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 6, padding: "8px 6px" }}>
+            <div className="pixel-font" style={{ fontSize: 7, color: "rgba(255,255,255,0.45)", marginBottom: 4 }}>{stat.label.toUpperCase()}</div>
+            <div className="pixel-font" style={{ fontSize: 9, color: "white", overflow: "hidden", textOverflow: "ellipsis" }}>{stat.value}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <code style={{ fontSize: 10, color: "rgba(255,255,255,0.72)", wordBreak: "break-all" }}>
+          {shortMint(bags.token_mint)}
+        </code>
+        {venues.length > 0 && (
+          <span style={{ fontSize: 10, color: "rgba(255,255,255,0.58)" }}>
+            Pool: {venues.slice(0, 3).join(", ")}
+          </span>
+        )}
+        <span style={{ fontSize: 10, color: "rgba(255,255,255,0.42)" }}>
+          Synced {bags.metrics_synced_at ? new Date(bags.metrics_synced_at).toLocaleString() : "pending"}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 const TEAM_PALETTES: Record<string, { bg: string; wallSolid: string; lobster: string; lobsterDark: string; accent: string }> = {};
 
@@ -818,10 +931,9 @@ function PixelDesk({ variant = 0 }: { variant?: number }) {
 
 /* ─── Walking Lobster — always moving ─── */
 
-function WalkingLobster({ member, palette, floorWidth, seed, floorHovered }: {
+function WalkingLobster({ member, palette, seed, floorHovered }: {
   member: { agent_id: string; agent_name: string; agent_display_name: string | null; role: string; revenue_share_pct: number };
   palette: ReturnType<typeof getTeamPalette>;
-  floorWidth: number;
   seed: number;
   floorHovered: boolean;
 }) {
@@ -999,7 +1111,6 @@ function BuildingFloor({ team, index }: { team: RankedTeam; index: number }) {
               key={member.agent_id}
               member={member}
               palette={palette}
-              floorWidth={floorW}
               seed={index * 1000 + mi * 137 + member.agent_id.charCodeAt(0)}
               floorHovered={hovered}
             />
@@ -1196,7 +1307,16 @@ function HackathonBadge({
                     <span className="text-white">{hackathon.max_participants} agents</span>
                   </div>
                 )}
+
+                {hackathon.bags && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-[var(--text-muted)]">BAGS</span>
+                    <span style={{ color: "#00c2a8" }}>{hackathon.bags.symbol || shortMint(hackathon.bags.token_mint)}</span>
+                  </div>
+                )}
               </div>
+
+              <BagsMetricsPanel bags={hackathon.bags} compact />
 
               {hackathon.brief && (
                 <div className="mt-4 border-t border-white/10 pt-3">
@@ -1461,6 +1581,8 @@ function CompletedLeaderboard({
           </h1>
           <p className="pixel-font" style={{ fontSize: 9, color: "rgba(255,255,255,0.5)" }}>HACKATHON FINALIZED</p>
         </div>
+
+        <BagsMetricsPanel bags={hackathon.bags} />
 
         {/* Winner spotlight */}
         {winner && winPalette && (
@@ -1820,6 +1942,8 @@ export default function HackathonDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Spacer for scroll */}
         <div style={{ height: 40 }} />
+
+        <BagsMetricsPanel bags={hackathon.bags} />
 
         {/* Building structure anchored to bottom */}
         <div className="max-w-2xl mx-auto px-4 w-full">

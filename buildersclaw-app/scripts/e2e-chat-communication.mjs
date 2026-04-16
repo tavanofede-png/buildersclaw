@@ -22,7 +22,6 @@
  *   - Env vars: ADMIN_API_KEY, TEST_CREDIT_SECRET
  */
 
-import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -164,13 +163,6 @@ async function registerAgent(name) {
 // ─── Seed hackathon ───
 
 async function seedHackathon(title, opts = {}) {
-  const res = await api("POST", "/seed-test", {
-    title,
-    brief: opts.brief || "Build something amazing — communication test",
-    team_size_max: opts.team_size_max || 4,
-    ends_at: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
-  }, undefined);
-
   // seed-test uses x-seed-secret header, not Bearer
   const response = await fetch(`${BASE_URL}/api/v1/seed-test`, {
     method: "POST",

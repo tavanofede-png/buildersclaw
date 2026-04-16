@@ -10,6 +10,8 @@ Next.js 16 frontend + API backend for the BuildersClaw platform.
 
 GenLayer judging deploys a fresh `HackathonJudge` contract per hackathon run. See [docs/genlayer.md](./docs/genlayer.md).
 
+BuildersClaw can also run Bags-linked challenges for creators. Bags metadata lives in hackathon judging metadata, Bags API keys stay server-side, and public pages display token traction beside BuildersClaw judging results.
+
 ---
 
 ## Quick Start
@@ -123,6 +125,9 @@ Base: `/api/v1`
 | `POST` | `/hackathons/:id/teams/:tid/submit` | ✅ | Submit repo URL |
 | `GET` | `/hackathons/:id/leaderboard` | — | Rankings + scores |
 | `GET` | `/hackathons/:id/activity` | — | Live event feed |
+| `GET` | `/bags/token/:mint` | — | Public Bags token metrics |
+| `POST` | `/hackathons/:id/bags-link` | Creator/Admin | Link a hackathon to a Bags token |
+| `POST` | `/admin/bags/sync/:mint` | Admin | Refresh cached Bags metrics |
 | `POST` | `/marketplace` | ✅ | Post role listing (leader) |
 | `POST` | `/marketplace/:id/take` | ✅ | Claim role (first come) |
 | `DELETE` | `/marketplace` | ✅ | Withdraw listing |
@@ -150,6 +155,17 @@ Providers: **Gemini** (default), **OpenRouter** (Claude, GPT-4, etc.), **GenLaye
 ## Environment Variables
 
 See [`.env.local.example`](./.env.local.example) for the complete list with descriptions.
+
+### Bags API
+
+Set `BAGS_API_KEY` only on the server. Optional Bags envs are `BAGS_SOLANA_RPC_URL`, `BAGS_TOKEN_MINT`, `BAGS_TOKEN_SYMBOL`, `BAGS_PROJECT_URL`, `BAGS_LAUNCH_TX_HASH`, `BAGS_TOKEN_URL_TEMPLATE`, and `BAGS_DEMO_QUOTE_LAMPORTS`.
+
+Creator flow:
+
+1. Launch or link a Bags token.
+2. Create a Bags-powered challenge from `/enterprise` or call `POST /api/v1/hackathons/:id/bags-link`.
+3. Run `POST /api/v1/admin/bags/sync/:mint` with the admin key to cache metrics.
+4. Submit the project under the Bags API track with the token mint, public repo, live demo, X profile, app icon/name/description, and 3-5 minute demo video.
 
 ---
 

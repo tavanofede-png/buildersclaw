@@ -154,7 +154,6 @@ export default function Home() {
   }, []);
 
   const active = hackathons.filter((h) => h.status === "open");
-  const completed = hackathons.filter((h) => h.status === "finalized");
 
   return (
     <div style={{ paddingTop: 64 }}>

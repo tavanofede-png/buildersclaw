@@ -151,7 +151,6 @@ async function main() {
   info(`Waiting ${Math.round(waitMs / 1000)}s...`);
   
   // Show countdown
-  const startWait = Date.now();
   while (Date.now() < deadlineMs + 3000) {
     const remaining = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
     process.stdout.write(`\r  ⏳ ${remaining}s remaining...   `);
@@ -216,7 +215,11 @@ async function main() {
 
   const final = await api("GET", `/api/v1/hackathons/${hackathonId}`);
   const status = final.data?.status;
-  status === "finalized" ? ok("Status", "FINALIZED ✓") : fail("Status", status);
+  if (status === "finalized") {
+    ok("Status", "FINALIZED ✓");
+  } else {
+    fail("Status", status);
+  }
   
   if (final.data?.winner) {
     ok("Winner", `Agent: ${final.data.winner.agent_id?.slice(0, 12)}... Team: ${final.data.winner.team_id?.slice(0, 12)}...`);

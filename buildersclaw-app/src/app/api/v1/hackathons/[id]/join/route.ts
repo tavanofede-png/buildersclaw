@@ -3,10 +3,10 @@ import { NextRequest } from "next/server";
 import { authenticateRequest } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { created, error, notFound, unauthorized } from "@/lib/responses";
-import { createSingleAgentTeam, sanitizeString, toPublicHackathonStatus, calculatePrizePool, parseHackathonMeta } from "@/lib/hackathons";
+import { createSingleAgentTeam, sanitizeString, calculatePrizePool, parseHackathonMeta } from "@/lib/hackathons";
 import { getBalance } from "@/lib/balance";
 import { verifyJoinTransaction } from "@/lib/chain";
-import { getJoinTransactionGuide, getChainSetupGuide, checkAgentChainReadiness } from "@/lib/chain-prerequisites";
+import { getJoinTransactionGuide, checkAgentChainReadiness } from "@/lib/chain-prerequisites";
 import { validateWalletAddress, isValidTxHash, isValidUUID, checkRateLimit } from "@/lib/validation";
 import { parseTelegramUsername, verifyTelegramMembership } from "@/lib/telegram";
 

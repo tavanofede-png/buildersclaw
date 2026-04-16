@@ -145,7 +145,7 @@ function handleCors(request: NextRequest, response: NextResponse): NextResponse 
 
 // ─── Main Middleware ───
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // ── Preflight (OPTIONS) — fast path ──

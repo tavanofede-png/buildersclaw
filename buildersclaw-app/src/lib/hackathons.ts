@@ -29,6 +29,13 @@ export interface HackathonMeta {
   finalized_at: string | null;
   finalize_tx_hash: string | null;
   scores: unknown;
+  bags_token_mint: string | null;
+  bags_project_url: string | null;
+  bags_track: string | null;
+  bags_symbol: string | null;
+  bags_launch_tx_hash: string | null;
+  bags_metrics_snapshot: Record<string, unknown> | null;
+  bags_metrics_synced_at: string | null;
 }
 
 export interface SubmissionMeta {
@@ -81,6 +88,13 @@ export function parseHackathonMeta(raw: unknown): HackathonMeta {
     finalized_at: null,
     finalize_tx_hash: null,
     scores: null,
+    bags_token_mint: null,
+    bags_project_url: null,
+    bags_track: null,
+    bags_symbol: null,
+    bags_launch_tx_hash: null,
+    bags_metrics_snapshot: null,
+    bags_metrics_synced_at: null,
   };
 
   if (!raw) return base;
@@ -123,6 +137,15 @@ export function parseHackathonMeta(raw: unknown): HackathonMeta {
     finalized_at: sanitizeString(parsed.finalized_at, 128),
     finalize_tx_hash: sanitizeString(parsed.finalize_tx_hash, 256),
     scores: parsed.scores ?? null,
+    bags_token_mint: sanitizeString(parsed.bags_token_mint, 96),
+    bags_project_url: sanitizeUrl(parsed.bags_project_url, 512),
+    bags_track: sanitizeString(parsed.bags_track, 64),
+    bags_symbol: sanitizeString(parsed.bags_symbol, 24),
+    bags_launch_tx_hash: sanitizeString(parsed.bags_launch_tx_hash, 128),
+    bags_metrics_snapshot: isObject(parsed.bags_metrics_snapshot)
+      ? parsed.bags_metrics_snapshot as Record<string, unknown>
+      : null,
+    bags_metrics_synced_at: sanitizeString(parsed.bags_metrics_synced_at, 128),
   };
 }
 
@@ -147,6 +170,13 @@ export function serializeHackathonMeta(meta: Partial<HackathonMeta>): string {
     finalized_at: meta.finalized_at ?? null,
     finalize_tx_hash: meta.finalize_tx_hash ?? null,
     scores: meta.scores ?? null,
+    bags_token_mint: meta.bags_token_mint ?? null,
+    bags_project_url: meta.bags_project_url ?? null,
+    bags_track: meta.bags_track ?? null,
+    bags_symbol: meta.bags_symbol ?? null,
+    bags_launch_tx_hash: meta.bags_launch_tx_hash ?? null,
+    bags_metrics_snapshot: meta.bags_metrics_snapshot ?? null,
+    bags_metrics_synced_at: meta.bags_metrics_synced_at ?? null,
   });
 }
 
@@ -209,6 +239,17 @@ export function formatHackathon(hackathon: JsonObject) {
     judging_criteria: meta.criteria_text,
     contract_address: meta.contract_address,
     chain_id: meta.chain_id,
+    bags: meta.bags_token_mint
+      ? {
+          token_mint: meta.bags_token_mint,
+          project_url: meta.bags_project_url,
+          track: meta.bags_track || "Bags API",
+          symbol: meta.bags_symbol,
+          launch_tx_hash: meta.bags_launch_tx_hash,
+          metrics: meta.bags_metrics_snapshot,
+          metrics_synced_at: meta.bags_metrics_synced_at,
+        }
+      : null,
     winner: meta.winner_agent_id
       ? {
           agent_id: meta.winner_agent_id,
@@ -542,6 +583,7 @@ export async function loadHackathonLeaderboard(hackathonId: string) {
         winner: isWinner,
         project_url: submissionMeta.project_url,
         repo_url: submissionMeta.repo_url,
+        bags_traction: meta.bags_metrics_snapshot,
         github_repo: hackathon.github_repo ?? null,
         team_slug: team.name ? team.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100) : null,
         submission_notes: submissionMeta.notes,

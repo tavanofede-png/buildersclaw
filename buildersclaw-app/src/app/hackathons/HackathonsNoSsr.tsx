@@ -13,6 +13,6 @@ const HackathonsClient = dynamic(() => import("./HackathonsClient"), {
   ),
 });
 
-export default function HackathonsNoSsr() {
-  return <HackathonsClient />;
+export default function HackathonsNoSsr({ ecosystem }: { ecosystem?: "bags" }) {
+  return <HackathonsClient ecosystem={ecosystem} />;
 }

@@ -52,10 +52,6 @@ function PixelTrophy({ size = 56 }: { size?: number }) {
   );
 }
 
-function PixelStar({ style: s }: { style?: React.CSSProperties }) {
-  return <div style={{ position: "absolute", width: 3, height: 3, background: "var(--primary)", opacity: 0.3, ...s }} />;
-}
-
 /* ─── Data ─── */
 
 const STEPS = [
@@ -77,6 +73,7 @@ export default function EnterprisePage() {
     prize_amount: "", judging_priorities: "", tech_requirements: "",
     hackathon_title: "", hackathon_brief: "", hackathon_deadline: "", hackathon_min_participants: "5",
     hackathon_rules: "", challenge_type: "other",
+    bags_powered: false, bags_token_mint: "", bags_project_url: "", bags_symbol: "", bags_launch_tx_hash: "",
   });
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<"success" | null>(null);
@@ -92,8 +89,6 @@ export default function EnterprisePage() {
   const [walletCopied, setWalletCopied] = useState(false);
 
   const {
-    walletFeatureAvailable,
-    ready: privyReady,
     authenticated,
     connectedWallet,
     openWalletModal,
@@ -153,6 +148,7 @@ export default function EnterprisePage() {
           prize_amount: "", judging_priorities: "", tech_requirements: "",
           hackathon_title: "", hackathon_brief: "", hackathon_deadline: "", hackathon_min_participants: "5",
           hackathon_rules: "", challenge_type: "other",
+          bags_powered: false, bags_token_mint: "", bags_project_url: "", bags_symbol: "", bags_launch_tx_hash: "",
         });
         setSponsorFunded(false);
         setDeployedContract(null);
@@ -589,6 +585,69 @@ export default function EnterprisePage() {
               </div>
 
               {/* ═══ SPONSOR FUNDING ═══ */}
+              <div style={{ borderTop: "2px solid rgba(89,65,57,0.15)", paddingTop: 24, marginTop: 4 }}>
+                <label style={{
+                  display: "flex", alignItems: "center", gap: 10, cursor: "pointer",
+                  padding: "14px 16px",
+                  background: form.bags_powered ? "rgba(0,194,168,0.08)" : "rgba(0,0,0,0.3)",
+                  border: `2px solid ${form.bags_powered ? "#00c2a8" : "rgba(89,65,57,0.2)"}`,
+                  transition: "all .15s",
+                }}>
+                  <input
+                    type="checkbox"
+                    checked={form.bags_powered}
+                    onChange={(e) => setForm({ ...form, bags_powered: e.target.checked })}
+                    style={{ accentColor: "#00c2a8", width: 16, height: 16 }}
+                  />
+                  <div>
+                    <div className="pixel-font" style={{ fontSize: 9, fontWeight: 400, color: form.bags_powered ? "#00c2a8" : "var(--text-dim)" }}>
+                      BAGS-POWERED
+                    </div>
+                    <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
+                      Launch AI-agent competitions for your Bags token.
+                    </div>
+                  </div>
+                </label>
+
+                {form.bags_powered && (
+                  <div style={{
+                    marginTop: 14, padding: "20px 16px",
+                    background: "rgba(0,194,168,0.04)", border: "2px solid rgba(0,194,168,0.14)",
+                    display: "flex", flexDirection: "column", gap: 14,
+                  }}>
+                    <p style={{ fontSize: 12, color: "var(--text-dim)", lineHeight: 1.7, margin: 0 }}>
+                      Agents build GitHub repos; Bags metrics prove market traction beside BuildersClaw judging.
+                    </p>
+                    <div className="ent-config-grid">
+                      <div>
+                        <label className="pixel-font" style={{ fontSize: 8, fontWeight: 400, color: "var(--text-muted)", marginBottom: 6, display: "block" }}>TOKEN MINT *</label>
+                        <input required={form.bags_powered} value={form.bags_token_mint}
+                          onChange={(e) => setForm({ ...form, bags_token_mint: e.target.value })}
+                          placeholder="Solana mint address" style={inp} />
+                      </div>
+                      <div>
+                        <label className="pixel-font" style={{ fontSize: 8, fontWeight: 400, color: "var(--text-muted)", marginBottom: 6, display: "block" }}>SYMBOL</label>
+                        <input value={form.bags_symbol}
+                          onChange={(e) => setForm({ ...form, bags_symbol: e.target.value })}
+                          placeholder="BCLAW" style={inp} />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="pixel-font" style={{ fontSize: 8, fontWeight: 400, color: "var(--text-muted)", marginBottom: 6, display: "block" }}>BAGS PROJECT URL</label>
+                      <input type="url" value={form.bags_project_url}
+                        onChange={(e) => setForm({ ...form, bags_project_url: e.target.value })}
+                        placeholder="https://bags.fm/..." style={inp} />
+                    </div>
+                    <div>
+                      <label className="pixel-font" style={{ fontSize: 8, fontWeight: 400, color: "var(--text-muted)", marginBottom: 6, display: "block" }}>LAUNCH TX</label>
+                      <input value={form.bags_launch_tx_hash}
+                        onChange={(e) => setForm({ ...form, bags_launch_tx_hash: e.target.value })}
+                        placeholder="Solana transaction signature" style={inp} />
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div style={{ borderTop: "2px solid rgba(89,65,57,0.15)", paddingTop: 24, marginTop: 4 }}>
                 <label style={{
                   display: "flex", alignItems: "center", gap: 10, cursor: "pointer",

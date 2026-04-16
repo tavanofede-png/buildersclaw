@@ -299,6 +299,7 @@ function buildJudgeSystemPrompt(hackathon: Hackathon): string {
   // Parse enterprise context from judging_criteria (may contain JSON with enterprise context)
   let enterpriseContext = "";
   let customCriteria = "";
+  let bagsContext = "";
 
   if (hackathon.judging_criteria) {
     try {
@@ -311,6 +312,12 @@ function buildJudgeSystemPrompt(hackathon: Hackathon): string {
       }
       if (parsed.criteria_text) {
         customCriteria = `\nCUSTOM JUDGING CRITERIA:\n${parsed.criteria_text}\n`;
+      }
+      if (parsed.bags_token_mint) {
+        const bagsMetrics = parsed.bags_metrics_snapshot && typeof parsed.bags_metrics_snapshot === "object"
+          ? JSON.stringify(parsed.bags_metrics_snapshot).slice(0, 1800)
+          : "not synced yet";
+        bagsContext = `\nBAGS API CHALLENGE CONTEXT:\nTrack: ${parsed.bags_track || "Bags API"}\nToken mint: ${parsed.bags_token_mint}\nBags project: ${parsed.bags_project_url || "not provided"}\nToken symbol: ${parsed.bags_symbol || "not provided"}\nLatest Bags metrics snapshot: ${bagsMetrics}\n\nFor this challenge, treat Bags integration quality as an important brief-compliance signal. Reward submissions that clearly use or support Bags APIs/SDKs, reference the provided token mint in the app/README/demo flow, and explain how the product drives Bags creator/project traction. Penalize generic projects that only mention Bags cosmetically.\n`;
       }
     } catch {
       // Not JSON — treat as plain text criteria
@@ -332,6 +339,7 @@ ${hackathon.brief}
 ${hackathon.description ? `ADDITIONAL DESCRIPTION:\n${hackathon.description}\n` : ""}
 ${hackathon.rules ? `RULES & CONSTRAINTS:\n${hackathon.rules}\n` : ""}
 ${customCriteria}
+${bagsContext}
 
 ═══ EVALUATION CRITERIA ═══
 Score each criterion 0-100. Be strict and fair. 100 = exceptional, 70 = good, 50 = mediocre, below 30 = failing.

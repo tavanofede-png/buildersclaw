@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { error, notFound, success, unauthorized } from "@/lib/responses";
-import { hashToken, extractToken, validateApiKey } from "@/lib/auth";
+import { hashToken, extractToken } from "@/lib/auth";
 import { loadHackathonLeaderboard } from "@/lib/hackathons";
 import { telegramHackathonFinalized } from "@/lib/telegram";
 

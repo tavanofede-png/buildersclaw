@@ -6,7 +6,6 @@ import { success, error, unauthorized, notFound } from "@/lib/responses";
 import { parseTelegramUsername } from "@/lib/telegram";
 import {
   isValidUUID,
-  validateWalletAddress,
   enforceShareIntegrity,
   autoWithdrawInvalidListings,
   MEMBER_MIN_SHARE_PCT,
@@ -321,6 +320,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
     team_id: listing.team_id,
     hackathon_id: listing.hackathon_id,
     role: listing.role_title,
+    role_description: listingDescription,
     share_pct: listing.share_pct,
     cost_info: {
       your_potential_prize: costWarning.agent_potential_prize,

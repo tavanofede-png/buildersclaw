@@ -4,7 +4,7 @@ import { parseHackathonMeta } from "@/lib/hackathons";
 import { error, notFound, success } from "@/lib/responses";
 import { supabaseAdmin } from "@/lib/supabase";
 import { parseAbi, type Address } from "viem";
-import { getJoinTransactionGuide, getClaimTransactionGuide, getChainSetupGuide } from "@/lib/chain-prerequisites";
+import { getJoinTransactionGuide, getClaimTransactionGuide } from "@/lib/chain-prerequisites";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

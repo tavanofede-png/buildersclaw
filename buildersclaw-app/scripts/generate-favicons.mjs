@@ -2,8 +2,6 @@
  * Generate favicon PNGs from scratch using canvas.
  * Run: node scripts/generate-favicons.mjs
  */
-import { writeFileSync } from "fs";
-
 // We'll create a simple 1-bit pixel art as ICO-compatible PNG
 // Since we can't use canvas in Node without deps, let's create the SVG favicon
 // and an ICO file from raw bytes
